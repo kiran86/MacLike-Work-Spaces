@@ -18,6 +18,7 @@
 import Meta from 'gi://Meta';
 import Gio from 'gi://Gio';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 const _windowidsMaximized = {};
 const _windowidsSizeChange = {};
@@ -26,7 +27,7 @@ const _windowidsPendingOverview = {};
 const _windowidsPendingStability = {};
 let _startupComplete = false;
 
-export default class Extension {
+export default class MacLikeWorkspacesExtension extends Extension {
     // First free workspace on the specified monitor, starting after the
     // reserved workspace at index 0.
     getFirstFreeMonitor(manager, mMonitor, firstIndex = 1) {
@@ -286,8 +287,9 @@ export default class Extension {
 
     updatePanelVisibility() {
         const manager = global.display.get_workspace_manager();
-        const isHomeWorkspace = manager.get_active_workspace_index() === 0;
-        if (isHomeWorkspace) {
+        const shouldHidePanel = this._settings.get_boolean('hide-panel') &&
+            manager.get_active_workspace_index() !== 0;
+        if (!shouldHidePanel) {
             if (this._panelChromeRemoved) {
                 Main.layoutManager.addChrome(Main.layoutManager.panelBox, {
                     affectsStruts: true,
@@ -309,6 +311,7 @@ export default class Extension {
 
     enable() {
         this._mutterSettings = new Gio.Settings({schema_id: 'org.gnome.mutter'});
+        this._settings = this.getSettings();
         this._workspaceCleanupTimeoutIds = new Set();
         this._workspacesPendingCleanup = new Set();
         this._dedicatedWorkspaces = new Set();
@@ -350,6 +353,9 @@ export default class Extension {
         }, this);
         Main.sessionMode.connectObject('updated', () => {
             setTimeout(() => this.recoverDedicatedWindows(), 250);
+        }, this);
+        this._settings.connectObject('changed::hide-panel', () => {
+            this.updatePanelVisibility();
         }, this);
         // Trigger new window with maximize size and if the window is maximized
         global.window_manager.connectObject(
@@ -403,6 +409,7 @@ export default class Extension {
         Main.overview.disconnectObject(this);
         Main.sessionMode.disconnectObject(this);
         global.window_manager.disconnectObject(this);
+        this._settings.disconnectObject(this);
         if (this._panelChromeRemoved) {
             Main.layoutManager.addChrome(Main.layoutManager.panelBox, {
                 affectsStruts: true,
@@ -414,6 +421,7 @@ export default class Extension {
 
         _startupComplete = false;
         this._mutterSettings = null;
+        this._settings = null;
 
         for (const winId in _windowidsMaximized)
             delete _windowidsMaximized[winId];

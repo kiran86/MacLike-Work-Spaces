@@ -3,6 +3,7 @@
   "description": "Mimics MacOS window management behavior by moving maximized windows to their own workspaces.\n\nThis extension is a fork of balintbarna's maximize-to-empty-workspace extension",
   "url": "https://github.com/kiran86/MacLike-Work-Spaces",
   "uuid": "maclike-work-spaces@kiran86.com",
+  "settings-schema": "org.gnome.shell.extensions.maclike-work-spaces",
   "shell-version": [
     "46",
     "47",
@@ -11,5 +12,5 @@
     "50",
     "51"
   ],
-  "version": 11
+  "version": 14
 }

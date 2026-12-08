@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist gettext-domain="maclike-work-spaces">
+  <schema id="org.gnome.shell.extensions.maclike-work-spaces" path="/org/gnome/shell/extensions/maclike-work-spaces/">
+    <key name="hide-panel" type="b">
+      <default>false</default>
+      <summary>Hide the top panel on dedicated app workspaces</summary>
+      <description>Hide the GNOME top panel outside workspace 1.</description>
+    </key>
+  </schema>
+</schemalist>
